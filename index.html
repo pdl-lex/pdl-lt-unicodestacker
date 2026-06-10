@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="de">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Unicode-Hochstapler | LexoTerm</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Charis+SIL:ital,wght@0,400;0,700;1,400;1,700&family=Gentium+Plus:ital,wght@0,400;0,700;1,400;1,700&family=Noto+Serif:ital,wght@0,400;0,700;1,400;1,700&display=swap"
+    rel="stylesheet">
+  <style>
+    :root {
+      /* Jade accent (matching Reflex accent_color="jade") */
+      --accent-1: #fbfefd;
+      --accent-2: #f2fcf7;
+      --accent-3: #defce9;
+      --accent-6: #86ead4;
+      --accent-9: #29a383;
+      --accent-11: #208368;
+      --accent-12: #003835;
+      /* Sand neutral */
+      --sand-1: #fdfdfc;
+      --sand-2: #f9f9f8;
+      --sand-3: #f1f0ef;
+      --sand-6: #dad9d6;
+      --sand-8: #bcbbb5;
+      --sand-11: #706f6c;
+      --sand-12: #21201c;
+      /* Page */
+      --page-bg: var(--accent-2);
+      --panel-bg: var(--sand-1);
+      --panel-border: 1px solid var(--sand-6);
+      --panel-radius: 8px;
+      --header-bg: var(--accent-12);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      background: var(--page-bg);
+      color: var(--sand-12);
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    /* ===== Header ===== */
+    .app-header {
+      background: var(--header-bg);
+      color: #fff;
+      border-radius: 4px;
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .app-header svg {
+      flex-shrink: 0;
+    }
+
+    .app-header .title {
+      font-size: 1.1rem;
+      font-weight: 300;
+      letter-spacing: 0.01em;
+    }
+
+    /* ===== Main panel ===== */
+    .panel {
+      background: var(--panel-bg);
+      border: var(--panel-border);
+      border-radius: var(--panel-radius);
+      padding: 20px;
+    }
+
+    h2.page-heading {
+      font-size: 1.4rem;
+      font-weight: 300;
+      color: var(--accent-12);
+      margin-bottom: 6px;
+      letter-spacing: 0.02em;
+    }
+
+    .page-intro {
+      color: var(--sand-11);
+      font-size: 0.95rem;
+      margin-bottom: 22px;
+    }
+
+    .section-heading {
+      font-size: 1.05rem;
+      font-weight: 400;
+      color: var(--accent-12);
+      margin-top: 28px;
+      margin-bottom: 10px;
+    }
+
+    .section-heading:first-of-type {
+      margin-top: 0;
+    }
+
+    /* ===== Layout grid ===== */
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 28px;
+      margin-bottom: 24px;
+    }
+
+    @media (max-width: 720px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .section-label {
+      font-size: 11px;
+      color: var(--sand-11);
+      margin-bottom: 8px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      font-weight: 500;
+    }
+
+    .group-label {
+      font-size: 10px;
+      color: var(--sand-11);
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      display: block;
+      margin-bottom: 5px;
+    }
+
+    /* ===== Buttons ===== */
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    button {
+      background: var(--sand-1);
+      border: 1px solid var(--sand-6);
+      border-radius: 6px;
+      padding: 6px 12px;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 0.95rem;
+      color: var(--sand-12);
+      transition: background 0.12s, border-color 0.12s, color 0.12s;
+    }
+
+    button:hover {
+      background: var(--accent-2);
+      border-color: var(--accent-6);
+    }
+
+    button.active {
+      background: var(--accent-3);
+      border-color: var(--accent-9);
+      color: var(--accent-12);
+    }
+
+    .dia-btn {
+      font-size: 12px;
+    }
+
+    .action-btns {
+      display: flex;
+      gap: 8px;
+      margin-left: auto;
+    }
+
+    .action-btns button {
+      font-size: 13px;
+      padding: 7px 16px;
+      background: var(--accent-9);
+      color: #fff;
+      border-color: var(--accent-9);
+    }
+
+    .action-btns button:hover {
+      background: var(--accent-11);
+      border-color: var(--accent-11);
+    }
+
+    .action-btns button.secondary {
+      background: var(--sand-1);
+      color: var(--sand-12);
+      border-color: var(--sand-6);
+    }
+
+    .action-btns button.secondary:hover {
+      background: var(--sand-3);
+      border-color: var(--sand-8);
+    }
+
+    #btn-copy:disabled {
+      opacity: 0.45;
+      cursor: default;
+      background: var(--sand-3);
+      color: var(--sand-11);
+      border-color: var(--sand-6);
+    }
+
+    /* ===== Result area ===== */
+    .result-area {
+      border-top: 1px solid var(--sand-6);
+      padding-top: 18px;
+      margin-top: 6px;
+    }
+
+    .preview-row {
+      display: flex;
+      align-items: center;
+      gap: 1.5rem;
+      flex-wrap: wrap;
+      margin-bottom: 1rem;
+    }
+
+    #preview {
+      font-size: 4.5rem;
+      font-family: 'Charis SIL', 'Gentium Plus', 'Doulos SIL', 'Noto Serif', Georgia, 'DejaVu Serif', 'FreeSerif', serif;
+      min-width: 5rem;
+      min-height: 6rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--sand-1);
+      border: 1px solid var(--sand-6);
+      border-radius: 8px;
+      padding: 0.5rem 1.2rem;
+      line-height: 1.4;
+      color: var(--accent-12);
+    }
+
+    #codepoints {
+      font-family: 'JetBrains Mono', 'Consolas', 'Courier New', monospace;
+      font-size: 12px;
+      color: var(--sand-11);
+      line-height: 1.8;
+    }
+
+    /* ===== Stack display ===== */
+    .stack-display {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      min-height: 60px;
+      margin-top: 0.5rem;
+    }
+
+    .stack-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+    }
+
+    .stack-char {
+      font-size: 1.7rem;
+      font-family: 'Charis SIL', 'Gentium Plus', 'Doulos SIL', 'Noto Serif', Georgia, serif;
+      background: var(--sand-1);
+      border: 1px solid var(--sand-6);
+      border-radius: 6px;
+      padding: 4px 12px;
+      min-width: 40px;
+      text-align: center;
+      line-height: 1.6;
+      color: var(--sand-12);
+    }
+
+    .stack-label {
+      font-size: 10px;
+      color: var(--sand-11);
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .stack-plus {
+      font-size: 16px;
+      color: var(--sand-8);
+      margin-top: 12px;
+    }
+
+    .result-char {
+      font-size: 2.6rem !important;
+      background: var(--accent-3) !important;
+      border-color: var(--accent-9) !important;
+      color: var(--accent-12) !important;
+    }
+
+    /* ===== Quotes section ===== */
+    .quotes-section {
+      border-top: 1px solid var(--sand-6);
+      padding-top: 20px;
+      margin-top: 28px;
+    }
+
+    .quotes-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 1rem;
+      margin-top: 14px;
+    }
+
+    .quote-group h3 {
+      font-size: 11px;
+      color: var(--sand-11);
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+      font-weight: 500;
+    }
+
+    .quote-btn {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      text-align: left;
+      padding: 8px 10px;
+      margin-bottom: 4px;
+      font-size: 0.95rem;
+    }
+
+    .quote-char {
+      font-size: 1.4rem;
+      min-width: 1.8rem;
+      text-align: center;
+      font-family: 'Charis SIL', 'Gentium Plus', 'Doulos SIL', 'Noto Serif', Georgia, serif;
+      color: var(--accent-12);
+    }
+
+    .quote-meta {
+      font-size: 11px;
+      color: var(--sand-11);
+      font-family: 'JetBrains Mono', monospace;
+      line-height: 1.4;
+    }
+
+    .quote-name {
+      font-size: 12px;
+      color: var(--sand-12);
+    }
+  </style>
+</head>
+
+<body>
+
+  <header class="app-header">
+    <svg width="32" height="32" viewBox="0 0 46 46" fill="none" xmlns="http://www.w3.org/2000/svg"
+      aria-label="LexoTerm Logo">
+      <rect x="22.6274" width="32" height="32" rx="5" transform="rotate(45 22.6274 0)" fill="url(#paint0_linear_lex)" />
+      <path
+        d="M14.1173 21.2144C13.3364 21.9954 13.3363 23.2618 14.1173 24.0428L21.0392 30.9647L18.8806 33.1233C18.0995 33.9042 16.8331 33.9043 16.0522 33.1233L6.97163 24.0428C6.19064 23.2618 6.19077 21.9954 6.97163 21.2144L21.2132 6.97281C21.9943 6.19176 23.2606 6.19176 24.0416 6.97281L26.2002 9.13142L14.1173 21.2144Z"
+        fill="#003835" />
+      <path
+        d="M31.1376 24.0422C31.9185 23.2612 31.9186 21.9948 31.1376 21.2138L24.2156 14.2919L26.3743 12.1333C27.1553 11.3524 28.4217 11.3523 29.2027 12.1333L38.2832 21.2138C39.0642 21.9948 39.0641 23.2611 38.2832 24.0422L24.0416 38.2838C23.2606 39.0648 21.9943 39.0648 21.2132 38.2838L19.0546 36.1252L31.1376 24.0422Z"
+        fill="#003835" />
+      <defs>
+        <linearGradient id="paint0_linear_lex" x1="29.1878" y1="32" x2="49.6425" y2="1.04094"
+          gradientUnits="userSpaceOnUse">
+          <stop stop-color="#6D8D3A" />
+          <stop offset="1" stop-color="#D9FF9C" />
+        </linearGradient>
+      </defs>
+    </svg>
+    <span class="title">LexoTerm Unicode-Hochstapler</span>
+  </header>
+
+  <main class="panel">
+    <h2 class="page-heading">UNICODE-HOCHSTAPLER</h2>
+    <p class="page-intro">Wählen Sie ein Basiszeichen und kombinieren Sie es mit beliebigen diakritischen Zeichen.
+      Häufig benötigte Anführungszeichen finden sich am Ende der Seite.</p>
+
+    <div class="grid">
+      <div>
+        <p class="section-label">1. Basiszeichen</p>
+        <div class="btn-group" id="base-btns"></div>
+      </div>
+      <div>
+        <p class="section-label">2. Diakritika — von unten nach oben klicken</p>
+        <div class="btn-group" id="dia-btns"></div>
+      </div>
+    </div>
+
+    <div class="result-area">
+      <div class="preview-row">
+        <div id="preview">—</div>
+        <div id="codepoints"></div>
+        <div class="action-btns">
+          <button id="btn-clear" class="secondary">Leeren</button>
+          <button id="btn-copy" disabled>&#128203; Kopieren</button>
+        </div>
+      </div>
+      <div class="stack-display" id="stack-display"></div>
+    </div>
+
+    <div class="quotes-section" id="quotes-section">
+      <p class="section-label">Anführungszeichen — klicken zum Kopieren</p>
+      <div class="quotes-grid" id="quotes-grid"></div>
+    </div>
+  </main>
+
+  <script>
+    const baseGroups = [
+      {
+        title: 'Vokale',
+        chars: [
+          { label: 'a', cp: 'a' }, { label: 'e', cp: 'e' }, { label: 'i', cp: 'i' },
+          { label: 'o', cp: 'o' }, { label: 'u', cp: 'u' },
+          { label: 'A', cp: 'A' }, { label: 'E', cp: 'E' }, { label: 'I', cp: 'I' },
+          { label: 'O', cp: 'O' }, { label: 'U', cp: 'U' },
+        ]
+      },
+      {
+        title: 'Fischer: Sondervokale',
+        chars: [
+          { label: 'ə', cp: 'ə' },
+          { label: 'ę', cp: 'ę' },
+          { label: 'ø', cp: 'ø' },
+          { label: 'ɔ', cp: 'ɔ' },
+          { label: 'Ø', cp: 'Ø' },
+        ]
+      },
+      {
+        title: 'Fischer: Konsonanten',
+        chars: [
+          { label: 'ŋ', cp: 'ŋ' },
+          { label: 'š', cp: 'š' },
+          { label: 'ž', cp: 'ž' },
+          { label: 'ʃ', cp: 'ʃ' },
+          { label: 'χ', cp: 'χ' },
+          { label: 'ð', cp: 'ð' },
+          { label: 'ʒ', cp: 'ʒ' },
+        ]
+      },
+    ];
+    const bases = baseGroups.flatMap(g => g.chars);
+    const diacritics = [
+      { label: 'Makron ◌̄', cp: '̄', name: 'Makron (U+0304)' },
+      { label: 'Tilde ◌̃', cp: '̃', name: 'Tilde (U+0303)' },
+      { label: 'Breve ◌̆', cp: '̆', name: 'Breve (U+0306)' },
+      { label: 'Akut ◌́', cp: '́', name: 'Akut (U+0301)' },
+      { label: 'Gravis ◌̀', cp: '̀', name: 'Gravis (U+0300)' },
+      { label: 'Zirkumflex ◌̂', cp: '̂', name: 'Zirkumflex (U+0302)' },
+      { label: 'Häkchen ◌̌', cp: '̌', name: 'Caron (U+030C)' },
+      { label: 'Doppelakut ◌̋', cp: '̋', name: 'Doppelakut (U+030B)' },
+      { label: 'Tilde unten ◌̰', cp: '̰', name: 'Tilde below (U+0330)' },
+      { label: 'Ogonek ◌̨', cp: '̨', name: 'Ogonek (U+0328)' },
+      { label: 'Cedille ◌̧', cp: '̧', name: 'Cedille (U+0327)' },
+      { label: 'Punkt unten ◌̣', cp: '̣', name: 'Punkt unten (U+0323)' },
+      { label: 'Ring oben ◌̊', cp: '̊', name: 'Ring (U+030A)' },
+      { label: 'Umlaut ◌̈', cp: '̈', name: 'Umlaut (U+0308)' },
+    ];
+
+    let selectedBase = null;
+    let selectedDia = [];
+
+    function renderBase() {
+      const c = document.getElementById('base-btns');
+      c.innerHTML = '';
+      baseGroups.forEach(g => {
+        const wrap = document.createElement('div');
+        wrap.style.cssText = 'width:100%; margin-bottom:8px;';
+        const lbl = document.createElement('span');
+        lbl.textContent = g.title;
+        lbl.className = 'group-label';
+        wrap.appendChild(lbl);
+        const row = document.createElement('div');
+        row.style.cssText = 'display:flex; flex-wrap:wrap; gap:6px;';
+        g.chars.forEach(b => {
+          const btn = document.createElement('button');
+          btn.textContent = b.label;
+          if (selectedBase === b.cp) btn.classList.add('active');
+          btn.onclick = () => { selectedBase = b.cp; renderBase(); updatePreview(); };
+          row.appendChild(btn);
+        });
+        wrap.appendChild(row);
+        c.appendChild(wrap);
+      });
+    }
+
+    function renderDia() {
+      const c = document.getElementById('dia-btns');
+      c.innerHTML = '';
+      diacritics.forEach(d => {
+        const btn = document.createElement('button');
+        btn.textContent = d.label;
+        btn.className = 'dia-btn';
+        if (selectedDia.find(x => x.cp === d.cp)) btn.classList.add('active');
+        btn.onclick = () => {
+          const idx = selectedDia.findIndex(x => x.cp === d.cp);
+          if (idx !== -1) selectedDia.splice(idx, 1);
+          else selectedDia.push(d);
+          renderDia(); updatePreview();
+        };
+        c.appendChild(btn);
+      });
+    }
+
+    function updatePreview() {
+      const preview = document.getElementById('preview');
+      const cpEl = document.getElementById('codepoints');
+      const stack = document.getElementById('stack-display');
+      const copyBtn = document.getElementById('btn-copy');
+
+      if (!selectedBase) {
+        preview.textContent = '—';
+        cpEl.textContent = '';
+        stack.innerHTML = '';
+        copyBtn.disabled = true;
+        return;
+      }
+
+      let result = selectedBase;
+      let cpList = ['U+' + selectedBase.codePointAt(0).toString(16).toUpperCase().padStart(4, '0')];
+      selectedDia.forEach(d => {
+        result += d.cp;
+        cpList.push('U+' + d.cp.codePointAt(0).toString(16).toUpperCase().padStart(4, '0'));
+      });
+
+      preview.textContent = result;
+      cpEl.innerHTML = cpList.join('<br>+ ');
+      copyBtn.disabled = false;
+      copyBtn._value = result;
+
+      stack.innerHTML = '';
+      const makeItem = (txt, label, isResult) => {
+        const el = document.createElement('div');
+        el.className = 'stack-item';
+        const ch = document.createElement('div');
+        ch.className = 'stack-char' + (isResult ? ' result-char' : '');
+        ch.textContent = txt;
+        const lb = document.createElement('div');
+        lb.className = 'stack-label';
+        lb.textContent = label;
+        el.appendChild(ch); el.appendChild(lb);
+        return el;
+      };
+      const plus = () => { const s = document.createElement('span'); s.className = 'stack-plus'; s.textContent = '+'; return s; };
+
+      stack.appendChild(makeItem(selectedBase, 'U+' + selectedBase.codePointAt(0).toString(16).toUpperCase().padStart(4, '0'), false));
+      selectedDia.forEach(d => {
+        stack.appendChild(plus());
+        stack.appendChild(makeItem('◌' + d.cp, 'U+' + d.cp.codePointAt(0).toString(16).toUpperCase().padStart(4, '0'), false));
+      });
+      if (selectedDia.length) {
+        stack.appendChild(plus());
+        stack.appendChild(makeItem(result, '= Ergebnis', true));
+      }
+    }
+
+    document.getElementById('btn-copy').onclick = function () {
+      if (!this._value) return;
+      navigator.clipboard.writeText(this._value).then(() => {
+        const orig = this.textContent;
+        this.textContent = '✓ Kopiert!';
+        setTimeout(() => this.textContent = orig, 1500);
+      });
+    };
+    document.getElementById('btn-clear').onclick = () => {
+      selectedBase = null; selectedDia = [];
+      renderBase(); renderDia(); updatePreview();
+    };
+
+    renderBase(); renderDia();
+
+    const quoteGroups = [
+      {
+        title: 'Deutsch (99/66)',
+        pairs: [
+          { open: '„', close: '“', ou: 'U+201E', cu: 'U+201C', name: 'Doppelt unten/oben' },
+          { open: '‚', close: '‘', ou: 'U+201A', cu: 'U+2018', name: 'Einfach unten/oben' },
+        ]
+      },
+      {
+        title: 'Französisch (Guillemets)',
+        pairs: [
+          { open: '«', close: '»', ou: 'U+00AB', cu: 'U+00BB', name: 'Doppelt, nach außen' },
+          { open: '»', close: '«', ou: 'U+00BB', cu: 'U+00AB', name: 'Doppelt, nach innen' },
+          { open: '‹', close: '›', ou: 'U+2039', cu: 'U+203A', name: 'Einfach, nach außen' },
+          { open: '›', close: '‹', ou: 'U+203A', cu: 'U+2039', name: 'Einfach, nach innen' },
+        ]
+      },
+      {
+        title: 'Englisch (66/99)',
+        pairs: [
+          { open: '“', close: '”', ou: 'U+201C', cu: 'U+201D', name: 'Doppelt oben' },
+          { open: '‘', close: '’', ou: 'U+2018', cu: 'U+2019', name: 'Einfach oben' },
+        ]
+      },
+      {
+        title: 'Einzelzeichen',
+        singles: [
+          { ch: '„', u: 'U+201E', name: 'Doppeltes tiefes Anführungszeichen' },
+          { ch: '“', u: 'U+201C', name: 'Doppeltes hohes links (66)' },
+          { ch: '”', u: 'U+201D', name: 'Doppeltes hohes rechts (99)' },
+          { ch: '‚', u: 'U+201A', name: 'Einfaches tiefes Anführungszeichen' },
+          { ch: '‘', u: 'U+2018', name: 'Einfaches hohes links (6)' },
+          { ch: '’', u: 'U+2019', name: 'Einfaches hohes rechts (9)' },
+          { ch: '«', u: 'U+00AB', name: 'Doppeltes Guillemet links' },
+          { ch: '»', u: 'U+00BB', name: 'Doppeltes Guillemet rechts' },
+          { ch: '‹', u: 'U+2039', name: 'Einfaches Guillemet links' },
+          { ch: '›', u: 'U+203A', name: 'Einfaches Guillemet rechts' },
+          { ch: "'", u: 'U+0027', name: 'Apostroph / gerades Zeichen' },
+          { ch: 'ʼ', u: 'U+02BC', name: 'Modifier Letter Apostrophe' },
+        ]
+      }
+    ];
+
+    function copyText(txt, btn) {
+      navigator.clipboard.writeText(txt).then(() => {
+        const span = btn.querySelector('.quote-char');
+        const orig = span.textContent;
+        span.textContent = '✓';
+        setTimeout(() => span.textContent = orig, 1200);
+      });
+    }
+
+    function renderQuotes() {
+      const grid = document.getElementById('quotes-grid');
+      grid.innerHTML = '';
+      quoteGroups.forEach(g => {
+        const div = document.createElement('div');
+        div.className = 'quote-group';
+        const h = document.createElement('h3');
+        h.textContent = g.title;
+        div.appendChild(h);
+        if (g.pairs) {
+          g.pairs.forEach(p => {
+            const btn = document.createElement('button');
+            btn.className = 'quote-btn';
+            const charSpan = document.createElement('span');
+            charSpan.className = 'quote-char';
+            charSpan.textContent = p.open + '​' + p.close;
+            const metaDiv = document.createElement('span');
+            metaDiv.innerHTML = '<span class="quote-name">' + p.name + '</span><br><span class="quote-meta">' + p.ou + ' / ' + p.cu + '</span>';
+            btn.appendChild(charSpan); btn.appendChild(metaDiv);
+            btn.onclick = () => copyText(p.open + p.close, btn);
+            div.appendChild(btn);
+          });
+        }
+        if (g.singles) {
+          g.singles.forEach(s => {
+            const btn = document.createElement('button');
+            btn.className = 'quote-btn';
+            const charSpan = document.createElement('span');
+            charSpan.className = 'quote-char';
+            charSpan.textContent = s.ch;
+            const metaDiv = document.createElement('span');
+            metaDiv.innerHTML = '<span class="quote-name">' + s.name + '</span><br><span class="quote-meta">' + s.u + '</span>';
+            btn.appendChild(charSpan); btn.appendChild(metaDiv);
+            btn.onclick = () => copyText(s.ch, btn);
+            div.appendChild(btn);
+          });
+        }
+        grid.appendChild(div);
+      });
+    }
+
+    renderQuotes();
+  </script>
+</body>
+
+</html>
