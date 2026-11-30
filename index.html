@@ -5,12 +5,40 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Unicode-Hochstapler | LexoTerm</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link
-    href="https://fonts.googleapis.com/css2?family=Charis+SIL:ital,wght@0,400;0,700;1,400;1,700&family=Gentium+Plus:ital,wght@0,400;0,700;1,400;1,700&family=Noto+Serif:ital,wght@0,400;0,700;1,400;1,700&display=swap"
-    rel="stylesheet">
   <style>
+    /* Charis SIL 6.200 (SIL OFL 1.1), vollständige Fassung — lokal, ohne Subsetting */
+    @font-face {
+      font-family: 'Charis SIL';
+      src: url('assets/fonts/charis-sil/CharisSIL-Regular.woff2') format('woff2');
+      font-weight: 400;
+      font-style: normal;
+      font-display: swap;
+    }
+
+    @font-face {
+      font-family: 'Charis SIL';
+      src: url('assets/fonts/charis-sil/CharisSIL-Italic.woff2') format('woff2');
+      font-weight: 400;
+      font-style: italic;
+      font-display: swap;
+    }
+
+    @font-face {
+      font-family: 'Charis SIL';
+      src: url('assets/fonts/charis-sil/CharisSIL-Bold.woff2') format('woff2');
+      font-weight: 700;
+      font-style: normal;
+      font-display: swap;
+    }
+
+    @font-face {
+      font-family: 'Charis SIL';
+      src: url('assets/fonts/charis-sil/CharisSIL-BoldItalic.woff2') format('woff2');
+      font-weight: 700;
+      font-style: italic;
+      font-display: swap;
+    }
+
     :root {
       /* Jade accent (matching Reflex accent_color="jade") */
       --accent-1: #fbfefd;
@@ -34,6 +62,8 @@
       --panel-border: 1px solid var(--sand-6);
       --panel-radius: 8px;
       --header-bg: var(--accent-12);
+      /* Schrift für Zeichen mit Diakritika */
+      --font-glyph: 'Charis SIL', 'Gentium Plus', 'Doulos SIL', 'Noto Serif', Georgia, 'DejaVu Serif', serif;
     }
 
     * {
@@ -168,8 +198,14 @@
       color: var(--accent-12);
     }
 
+    #base-btns button {
+      font-family: var(--font-glyph);
+      font-size: 1.1rem;
+    }
+
     .dia-btn {
-      font-size: 12px;
+      font-family: var(--font-glyph);
+      font-size: 13px;
     }
 
     .action-btns {
@@ -202,7 +238,8 @@
       border-color: var(--sand-8);
     }
 
-    #btn-copy:disabled {
+    #btn-copy:disabled,
+    #sup-copy:disabled {
       opacity: 0.45;
       cursor: default;
       background: var(--sand-3);
@@ -227,7 +264,7 @@
 
     #preview {
       font-size: 4.5rem;
-      font-family: 'Charis SIL', 'Gentium Plus', 'Doulos SIL', 'Noto Serif', Georgia, 'DejaVu Serif', 'FreeSerif', serif;
+      font-family: var(--font-glyph);
       min-width: 5rem;
       min-height: 6rem;
       display: flex;
@@ -267,7 +304,7 @@
 
     .stack-char {
       font-size: 1.7rem;
-      font-family: 'Charis SIL', 'Gentium Plus', 'Doulos SIL', 'Noto Serif', Georgia, serif;
+      font-family: var(--font-glyph);
       background: var(--sand-1);
       border: 1px solid var(--sand-6);
       border-radius: 6px;
@@ -335,7 +372,7 @@
       font-size: 1.4rem;
       min-width: 1.8rem;
       text-align: center;
-      font-family: 'Charis SIL', 'Gentium Plus', 'Doulos SIL', 'Noto Serif', Georgia, serif;
+      font-family: var(--font-glyph);
       color: var(--accent-12);
     }
 
@@ -349,6 +386,124 @@
     .quote-name {
       font-size: 12px;
       color: var(--sand-12);
+    }
+
+    /* ===== Superscript section ===== */
+    .sup-section {
+      border-top: 1px solid var(--sand-6);
+      padding-top: 20px;
+      margin-top: 28px;
+    }
+
+    .sup-io {
+      display: flex;
+      gap: 12px;
+      align-items: stretch;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+
+    .sup-io input {
+      flex: 1 1 220px;
+      font-size: 1.6rem;
+      font-family: var(--font-glyph);
+      padding: 8px 12px;
+      border: 1px solid var(--sand-6);
+      border-radius: 8px;
+      background: var(--sand-1);
+      color: var(--sand-12);
+    }
+
+    .sup-io input:focus {
+      outline: none;
+      border-color: var(--accent-9);
+      box-shadow: 0 0 0 2px var(--accent-3);
+    }
+
+    .sup-arrow {
+      align-self: center;
+      color: var(--sand-8);
+      font-size: 1.4rem;
+    }
+
+    #sup-output {
+      flex: 1 1 220px;
+      font-size: 2.6rem;
+      font-family: var(--font-glyph);
+      min-height: 4rem;
+      padding: 0 14px;
+      display: flex;
+      align-items: center;
+      background: var(--accent-3);
+      border: 1px solid var(--accent-9);
+      border-radius: 8px;
+      color: var(--accent-12);
+      line-height: 1.4;
+    }
+
+    #sup-output .missing {
+      color: #c2410c;
+      text-decoration: underline wavy #c2410c;
+      text-underline-offset: 4px;
+    }
+
+    #sup-info {
+      font-family: 'JetBrains Mono', 'Consolas', 'Courier New', monospace;
+      font-size: 12px;
+      color: var(--sand-11);
+      line-height: 1.8;
+      margin-top: 8px;
+      min-height: 1.8em;
+    }
+
+    #sup-info .warn {
+      color: #c2410c;
+    }
+
+    .sup-quick {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .sup-quick button {
+      font-family: var(--font-glyph);
+      font-size: 1.5rem;
+      min-width: 3.2rem;
+      padding: 2px 12px;
+      line-height: 1.5;
+      color: var(--accent-12);
+    }
+
+    .sup-table {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+
+    .sup-table button {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-width: 2.6rem;
+      padding: 3px 6px;
+      font-family: var(--font-glyph);
+    }
+
+    .sup-table .s {
+      font-size: 1.5rem;
+      line-height: 1.3;
+      color: var(--accent-12);
+    }
+
+    .sup-table .b {
+      font-size: 10px;
+      color: var(--sand-11);
+    }
+
+    .sup-sub {
+      margin-top: 18px;
     }
   </style>
 </head>
@@ -379,7 +534,7 @@
   <main class="panel">
     <h2 class="page-heading">UNICODE-HOCHSTAPLER</h2>
     <p class="page-intro">Wählen Sie ein Basiszeichen und kombinieren Sie es mit beliebigen diakritischen Zeichen.
-      Häufig benötigte Anführungszeichen finden sich am Ende der Seite.</p>
+      Häufig benötigte Anführungszeichen und hochgestellte Buchstaben finden sich am Ende der Seite.</p>
 
     <div class="grid">
       <div>
@@ -407,6 +562,31 @@
     <div class="quotes-section" id="quotes-section">
       <p class="section-label">Anführungszeichen — klicken zum Kopieren</p>
       <div class="quotes-grid" id="quotes-grid"></div>
+    </div>
+
+    <div class="sup-section" id="sup-section">
+      <p class="section-label">Hochgestellte Buchstaben</p>
+      <p class="page-intro" style="margin-bottom:0">Buchstaben eingeben – die hochgestellte Unicode-Variante
+        (z. B. ⁿ) wird direkt erzeugt. Kombinierende Diakritika bleiben erhalten. Rot markierte Zeichen haben
+        keine hochgestellte Entsprechung in Unicode.</p>
+
+      <div class="sup-io">
+        <input id="sup-input" type="text" placeholder="z. B. n, en, in …" autocomplete="off" spellcheck="false">
+        <span class="sup-arrow">→</span>
+        <div id="sup-output">—</div>
+        <div class="action-btns" style="align-self:center; margin-left:0">
+          <button id="sup-clear" class="secondary">Leeren</button>
+          <button id="sup-copy" disabled>&#128203; Kopieren</button>
+        </div>
+      </div>
+      <div id="sup-info"></div>
+
+      <div class="sup-sub">
+        <span class="group-label">Schnellauswahl — klicken zum Kopieren</span>
+        <div class="sup-quick" id="sup-quick"></div>
+      </div>
+
+      <div id="sup-tables"></div>
     </div>
   </main>
 
@@ -668,6 +848,148 @@
     }
 
     renderQuotes();
+
+    // ===== Hochgestellte Buchstaben =====
+    const supGroups = [
+      {
+        title: 'Kleinbuchstaben',
+        map: {
+          a: 'ᵃ', b: 'ᵇ', c: 'ᶜ', d: 'ᵈ', e: 'ᵉ', f: 'ᶠ', g: 'ᵍ', h: 'ʰ', i: 'ⁱ', j: 'ʲ',
+          k: 'ᵏ', l: 'ˡ', m: 'ᵐ', n: 'ⁿ', o: 'ᵒ', p: 'ᵖ', q: '𐞥', r: 'ʳ', s: 'ˢ', t: 'ᵗ',
+          u: 'ᵘ', v: 'ᵛ', w: 'ʷ', x: 'ˣ', y: 'ʸ', z: 'ᶻ',
+        }
+      },
+      {
+        title: 'Großbuchstaben (unvollständig in Unicode)',
+        map: {
+          A: 'ᴬ', B: 'ᴮ', C: 'ꟲ', D: 'ᴰ', E: 'ᴱ', F: 'ꟳ', G: 'ᴳ', H: 'ᴴ', I: 'ᴵ', J: 'ᴶ',
+          K: 'ᴷ', L: 'ᴸ', M: 'ᴹ', N: 'ᴺ', O: 'ᴼ', P: 'ᴾ', Q: 'ꟴ', R: 'ᴿ', T: 'ᵀ', U: 'ᵁ',
+          V: 'ⱽ', W: 'ᵂ',
+        }
+      },
+      {
+        title: 'Sonderzeichen / IPA',
+        map: {
+          'ə': 'ᵊ', 'ŋ': 'ᵑ', 'ɔ': 'ᵓ', 'ʃ': 'ᶴ', 'ʒ': 'ᶾ', 'χ': 'ᵡ', 'ð': 'ᶞ', 'ɛ': 'ᵋ',
+          'æ': '𐞃', 'ɑ': 'ᵅ', 'β': 'ᵝ', 'γ': 'ᵞ', 'ɣ': 'ˠ', 'θ': 'ᶿ', 'ɪ': 'ᶦ', 'ʊ': 'ᶷ',
+          'ʌ': 'ᶺ', 'ɒ': 'ᶛ', 'ɨ': 'ᶤ', 'ʉ': 'ᶶ', 'ɯ': 'ᵚ', 'ɸ': 'ᶲ', 'ɲ': 'ᶮ', 'ɱ': 'ᶬ',
+          'ɳ': 'ᶯ', 'ʁ': 'ʶ', 'ɹ': 'ʴ', 'ɦ': 'ʱ', 'ʔ': 'ˀ', 'ʕ': 'ˤ', 'ɡ': 'ᶢ',
+        }
+      },
+      {
+        title: 'Ziffern & Zeichen',
+        map: {
+          '0': '⁰', '1': '¹', '2': '²', '3': '³', '4': '⁴', '5': '⁵', '6': '⁶', '7': '⁷', '8': '⁸', '9': '⁹',
+          '+': '⁺', '-': '⁻', '=': '⁼', '(': '⁽', ')': '⁾',
+        }
+      },
+    ];
+    const supMap = Object.assign({}, ...supGroups.map(g => g.map));
+    const supQuick = ['ⁿ', 'ᵉⁿ', 'ⁱⁿ', 'ⁿᵉⁿ'];
+    const uplus = ch => 'U+' + ch.codePointAt(0).toString(16).toUpperCase().padStart(4, '0');
+
+    function flash(btn, sel) {
+      const el = sel ? btn.querySelector(sel) : btn;
+      const orig = el.textContent;
+      el.textContent = '✓';
+      setTimeout(() => el.textContent = orig, 1200);
+    }
+
+    function copyAndFlash(txt, btn, sel) {
+      navigator.clipboard.writeText(txt).then(() => flash(btn, sel));
+    }
+
+    function updateSup() {
+      const input = document.getElementById('sup-input').value.normalize('NFD');
+      const out = document.getElementById('sup-output');
+      const info = document.getElementById('sup-info');
+      const copyBtn = document.getElementById('sup-copy');
+      out.innerHTML = '';
+      info.innerHTML = '';
+      if (!input) {
+        out.textContent = '—';
+        copyBtn.disabled = true;
+        copyBtn._value = '';
+        return;
+      }
+      let result = '';
+      const missing = [];
+      for (const ch of input) {
+        const isMark = /\p{M}/u.test(ch);
+        const conv = supMap[ch];
+        const outCh = conv || ch;
+        result += outCh;
+        const span = document.createElement('span');
+        span.textContent = outCh;
+        if (!conv && !isMark && ch !== ' ') {
+          span.className = 'missing';
+          missing.push(ch);
+        }
+        out.appendChild(span);
+      }
+      result = result.normalize('NFC');
+      copyBtn._value = result;
+      copyBtn.disabled = false;
+      const cps = [...result].map(uplus).join(' + ');
+      info.textContent = cps;
+      if (missing.length) {
+        const w = document.createElement('div');
+        w.className = 'warn';
+        w.textContent = 'Keine hochgestellte Variante für: ' + [...new Set(missing)].join(' ');
+        info.appendChild(w);
+      }
+    }
+
+    function renderSup() {
+      const quick = document.getElementById('sup-quick');
+      supQuick.forEach(s => {
+        const btn = document.createElement('button');
+        btn.textContent = s;
+        btn.title = [...s].map(uplus).join(' + ');
+        btn.onclick = () => copyAndFlash(s, btn);
+        quick.appendChild(btn);
+      });
+
+      const tables = document.getElementById('sup-tables');
+      supGroups.forEach(g => {
+        const wrap = document.createElement('div');
+        wrap.className = 'sup-sub';
+        const lbl = document.createElement('span');
+        lbl.className = 'group-label';
+        lbl.textContent = g.title + ' — klicken zum Kopieren';
+        wrap.appendChild(lbl);
+        const row = document.createElement('div');
+        row.className = 'sup-table';
+        Object.entries(g.map).forEach(([base, sup]) => {
+          const btn = document.createElement('button');
+          btn.title = base + ' → ' + sup + ' (' + uplus(sup) + ')';
+          btn.innerHTML = '<span class="s"></span><span class="b"></span>';
+          btn.querySelector('.s').textContent = sup;
+          btn.querySelector('.b').textContent = base;
+          btn.onclick = () => copyAndFlash(sup, btn, '.s');
+          row.appendChild(btn);
+        });
+        wrap.appendChild(row);
+        tables.appendChild(wrap);
+      });
+    }
+
+    document.getElementById('sup-input').addEventListener('input', updateSup);
+    document.getElementById('sup-copy').onclick = function () {
+      if (!this._value) return;
+      navigator.clipboard.writeText(this._value).then(() => {
+        const orig = this.textContent;
+        this.textContent = '✓ Kopiert!';
+        setTimeout(() => this.textContent = orig, 1500);
+      });
+    };
+    document.getElementById('sup-clear').onclick = () => {
+      document.getElementById('sup-input').value = '';
+      updateSup();
+      document.getElementById('sup-input').focus();
+    };
+
+    renderSup();
   </script>
 </body>
 
