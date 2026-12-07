@@ -238,6 +238,41 @@
       border-color: var(--sand-8);
     }
 
+    .cp-input {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .cp-input input {
+      flex: 1 1 160px;
+      font-family: 'JetBrains Mono', 'Consolas', 'Courier New', monospace;
+      font-size: 13px;
+      padding: 6px 10px;
+      border: 1px solid var(--sand-6);
+      border-radius: 6px;
+      background: var(--sand-1);
+      color: var(--sand-12);
+    }
+
+    .cp-input input:focus {
+      outline: none;
+      border-color: var(--accent-9);
+      box-shadow: 0 0 0 2px var(--accent-3);
+    }
+
+    #cp-msg {
+      font-size: 11px;
+      color: var(--sand-11);
+      margin-top: 4px;
+      min-height: 1.4em;
+    }
+
+    #cp-msg.warn {
+      color: #c2410c;
+    }
+
     #btn-copy:disabled,
     #sup-copy:disabled {
       opacity: 0.45;
@@ -534,6 +569,8 @@
   <main class="panel">
     <h2 class="page-heading">UNICODE-HOCHSTAPLER</h2>
     <p class="page-intro">Wählen Sie ein Basiszeichen und kombinieren Sie es mit beliebigen diakritischen Zeichen.
+      <strong>Die Klickreihenfolge bestimmt die Stapelung:</strong> Das zuerst gewählte Diakritikon sitzt direkt am
+      Buchstaben, jedes weitere wird nach außen angesetzt (oben weiter nach oben, unten weiter nach unten).
       Häufig benötigte Anführungszeichen und hochgestellte Buchstaben finden sich am Ende der Seite.</p>
 
     <div class="grid">
@@ -542,8 +579,17 @@
         <div class="btn-group" id="base-btns"></div>
       </div>
       <div>
-        <p class="section-label">2. Diakritika — von unten nach oben klicken</p>
+        <p class="section-label">2. Diakritika — in Stapelreihenfolge klicken</p>
         <div class="btn-group" id="dia-btns"></div>
+        <div style="margin-top:6px">
+          <span class="group-label">Eigener Codepoint</span>
+          <div class="cp-input">
+            <input id="cp-input" type="text" placeholder="z. B. U+035C oder 1DC4 1DC5" autocomplete="off"
+              spellcheck="false">
+            <button id="cp-add">Hinzufügen</button>
+          </div>
+          <div id="cp-msg"></div>
+        </div>
       </div>
     </div>
 
@@ -553,7 +599,7 @@
         <div id="codepoints"></div>
         <div class="action-btns">
           <button id="btn-clear" class="secondary">Leeren</button>
-          <button id="btn-copy" disabled>&#128203; Kopieren</button>
+          <button id="btn-copy" disabled>Kopieren</button>
         </div>
       </div>
       <div class="stack-display" id="stack-display"></div>
@@ -576,7 +622,7 @@
         <div id="sup-output">—</div>
         <div class="action-btns" style="align-self:center; margin-left:0">
           <button id="sup-clear" class="secondary">Leeren</button>
-          <button id="sup-copy" disabled>&#128203; Kopieren</button>
+          <button id="sup-copy" disabled>Kopieren</button>
         </div>
       </div>
       <div id="sup-info"></div>
@@ -625,25 +671,89 @@
       },
     ];
     const bases = baseGroups.flatMap(g => g.chars);
-    const diacritics = [
-      { label: 'Makron ◌̄', cp: '̄', name: 'Makron (U+0304)' },
-      { label: 'Tilde ◌̃', cp: '̃', name: 'Tilde (U+0303)' },
-      { label: 'Breve ◌̆', cp: '̆', name: 'Breve (U+0306)' },
-      { label: 'Akut ◌́', cp: '́', name: 'Akut (U+0301)' },
-      { label: 'Gravis ◌̀', cp: '̀', name: 'Gravis (U+0300)' },
-      { label: 'Zirkumflex ◌̂', cp: '̂', name: 'Zirkumflex (U+0302)' },
-      { label: 'Häkchen ◌̌', cp: '̌', name: 'Caron (U+030C)' },
-      { label: 'Doppelakut ◌̋', cp: '̋', name: 'Doppelakut (U+030B)' },
-      { label: 'Tilde unten ◌̰', cp: '̰', name: 'Tilde below (U+0330)' },
-      { label: 'Ogonek ◌̨', cp: '̨', name: 'Ogonek (U+0328)' },
-      { label: 'Cedille ◌̧', cp: '̧', name: 'Cedille (U+0327)' },
-      { label: 'Punkt unten ◌̣', cp: '̣', name: 'Punkt unten (U+0323)' },
-      { label: 'Ring oben ◌̊', cp: '̊', name: 'Ring (U+030A)' },
-      { label: 'Umlaut ◌̈', cp: '̈', name: 'Umlaut (U+0308)' },
+    const diaGroups = [
+      {
+        title: 'Oben',
+        chars: [
+          { label: 'Makron ◌\u0304', cp: '\u0304', name: 'Makron (U+0304)' },
+          { label: 'Tilde ◌\u0303', cp: '\u0303', name: 'Tilde (U+0303)' },
+          { label: 'Breve ◌\u0306', cp: '\u0306', name: 'Breve (U+0306)' },
+          { label: 'Akut ◌\u0301', cp: '\u0301', name: 'Akut (U+0301)' },
+          { label: 'Gravis ◌\u0300', cp: '\u0300', name: 'Gravis (U+0300)' },
+          { label: 'Zirkumflex ◌\u0302', cp: '\u0302', name: 'Zirkumflex (U+0302)' },
+          { label: 'Häkchen ◌\u030C', cp: '\u030C', name: 'Caron (U+030C)' },
+          { label: 'Doppelakut ◌\u030B', cp: '\u030B', name: 'Doppelakut (U+030B)' },
+          { label: 'Ring oben ◌\u030A', cp: '\u030A', name: 'Ring (U+030A)' },
+          { label: 'Umlaut ◌\u0308', cp: '\u0308', name: 'Umlaut (U+0308)' },
+          { label: 'Überstrich ◌\u0305', cp: '\u0305', name: 'Overline (U+0305)' },
+        ]
+      },
+      {
+        title: 'Mitte — Durchstreichungen',
+        chars: [
+          { label: 'Strich kurz ◌\u0335', cp: '\u0335', name: 'Short stroke overlay (U+0335)' },
+          { label: 'Strich lang ◌\u0336', cp: '\u0336', name: 'Long stroke overlay (U+0336)' },
+          { label: 'Schrägstrich kurz ◌\u0337', cp: '\u0337', name: 'Short solidus overlay (U+0337)' },
+          { label: 'Schrägstrich lang ◌\u0338', cp: '\u0338', name: 'Long solidus overlay (U+0338)' },
+          { label: 'Tilde mittig ◌\u0334', cp: '\u0334', name: 'Tilde overlay (U+0334)' },
+        ]
+      },
+      {
+        title: 'Unten',
+        chars: [
+          { label: 'Tilde unten ◌\u0330', cp: '\u0330', name: 'Tilde below (U+0330)' },
+          { label: 'Ogonek ◌\u0328', cp: '\u0328', name: 'Ogonek (U+0328)' },
+          { label: 'Cedille ◌\u0327', cp: '\u0327', name: 'Cedille (U+0327)' },
+          { label: 'Punkt unten ◌\u0323', cp: '\u0323', name: 'Punkt unten (U+0323)' },
+          { label: 'Unterstrich ◌\u0332', cp: '\u0332', name: 'Low line (U+0332)' },
+          { label: 'Doppelter Unterstrich ◌\u0333', cp: '\u0333', name: 'Double low line (U+0333)' },
+          { label: 'Makron unten ◌\u0331', cp: '\u0331', name: 'Macron below (U+0331)' },
+          { label: 'Wellenlinie unten ◌\u1AB6', cp: '\u1AB6', name: 'Wiggly line below (U+1AB6)' },
+        ]
+      },
     ];
+    const diacritics = diaGroups.flatMap(g => g.chars);
 
     let selectedBase = null;
     let selectedDia = [];
+    const customDia = [];
+
+    // Codepoint-Eingabe: kombinierende Zeichen werden angestapelt, andere Zeichen werden Basiszeichen
+    function addCodepoints() {
+      const inp = document.getElementById('cp-input');
+      const msg = document.getElementById('cp-msg');
+      const tokens = inp.value.trim().split(/[\s,;]+|(?<!U)\+/i).filter(Boolean);
+      msg.className = '';
+      if (!tokens.length) { msg.textContent = ''; return; }
+      const added = [], bad = [];
+      for (const t of tokens) {
+        const m = t.match(/^(?:U\+|0x|\\u)?([0-9A-F]{1,6})$/i);
+        const n = m ? parseInt(m[1], 16) : NaN;
+        if (!m || n > 0x10FFFF || (n >= 0xD800 && n <= 0xDFFF)) { bad.push(t); continue; }
+        const ch = String.fromCodePoint(n);
+        const u = uplus(ch);
+        if (/\p{M}/u.test(ch)) {
+          let d = diacritics.find(x => x.cp === ch) || customDia.find(x => x.cp === ch);
+          if (!d) {
+            d = { label: u + ' ◌' + ch, cp: ch, name: u };
+            customDia.push(d);
+          }
+          if (!selectedDia.includes(d)) selectedDia.push(d);
+          added.push(u + ' (Diakritikon)');
+        } else {
+          selectedBase = ch;
+          added.push(u + ' (Basiszeichen)');
+        }
+      }
+      renderBase(); renderDia(); updatePreview();
+      if (bad.length) {
+        msg.className = 'warn';
+        msg.textContent = 'Ungültig: ' + bad.join(' ') + (added.length ? ' — übernommen: ' + added.join(', ') : '');
+      } else {
+        msg.textContent = 'Übernommen: ' + added.join(', ');
+        inp.value = '';
+      }
+    }
 
     function renderBase() {
       const c = document.getElementById('base-btns');
@@ -672,18 +782,34 @@
     function renderDia() {
       const c = document.getElementById('dia-btns');
       c.innerHTML = '';
-      diacritics.forEach(d => {
-        const btn = document.createElement('button');
-        btn.textContent = d.label;
-        btn.className = 'dia-btn';
-        if (selectedDia.find(x => x.cp === d.cp)) btn.classList.add('active');
-        btn.onclick = () => {
-          const idx = selectedDia.findIndex(x => x.cp === d.cp);
-          if (idx !== -1) selectedDia.splice(idx, 1);
-          else selectedDia.push(d);
-          renderDia(); updatePreview();
-        };
-        c.appendChild(btn);
+      const groups = customDia.length
+        ? [...diaGroups, { title: 'Eigene Codepoints', chars: customDia }]
+        : diaGroups;
+      groups.forEach(g => {
+        const wrap = document.createElement('div');
+        wrap.style.cssText = 'width:100%; margin-bottom:8px;';
+        const lbl = document.createElement('span');
+        lbl.textContent = g.title;
+        lbl.className = 'group-label';
+        wrap.appendChild(lbl);
+        const row = document.createElement('div');
+        row.style.cssText = 'display:flex; flex-wrap:wrap; gap:6px;';
+        g.chars.forEach(d => {
+          const btn = document.createElement('button');
+          btn.textContent = d.label;
+          btn.title = d.name;
+          btn.className = 'dia-btn';
+          if (selectedDia.find(x => x.cp === d.cp)) btn.classList.add('active');
+          btn.onclick = () => {
+            const idx = selectedDia.findIndex(x => x.cp === d.cp);
+            if (idx !== -1) selectedDia.splice(idx, 1);
+            else selectedDia.push(d);
+            renderDia(); updatePreview();
+          };
+          row.appendChild(btn);
+        });
+        wrap.appendChild(row);
+        c.appendChild(wrap);
       });
     }
 
@@ -751,6 +877,11 @@
       selectedBase = null; selectedDia = [];
       renderBase(); renderDia(); updatePreview();
     };
+
+    document.getElementById('cp-add').onclick = addCodepoints;
+    document.getElementById('cp-input').addEventListener('keydown', e => {
+      if (e.key === 'Enter') addCodepoints();
+    });
 
     renderBase(); renderDia();
 
